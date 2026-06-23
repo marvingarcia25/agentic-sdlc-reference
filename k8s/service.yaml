@@ -1,0 +1,15 @@
+# ClusterIP service fronting the GetQuote deployment on port 8080.
+apiVersion: v1
+kind: Service
+metadata:
+  name: getquote
+  labels:
+    app: getquote
+spec:
+  selector:
+    app: getquote
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+  type: ClusterIP

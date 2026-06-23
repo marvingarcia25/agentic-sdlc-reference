@@ -1,0 +1,13 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "RateLimiting:WindowSeconds": "60",
+    "RateLimiting:Free:MaxRequestsPerWindow": "5",
+    "RateLimiting:Standard:MaxRequestsPerWindow": "60",
+    "RateLimiting:Premium:MaxRequestsPerWindow": "600",
+    "ApiKeyTiers:demo-standard-key": "Standard",
+    "ApiKeyTiers:demo-premium-key": "Premium"
+  }
+}

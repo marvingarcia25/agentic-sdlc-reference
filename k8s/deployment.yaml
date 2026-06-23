@@ -1,0 +1,47 @@
+# Deployment for the GetQuote Azure Function container.
+#
+# Canary rollout intent (executed via the deploy stage / GitOps tooling,
+# not by this manifest alone):
+#   1. Roll out the new image to 10% of replicas, leave the rest on the
+#      previous version.
+#   2. Pause and watch GetQuote error-rate / latency / 429-rate dashboards
+#      (see docs/golden-path.md, Operate stage) for an agreed bake time.
+#   3. If healthy, promote to 100%; if not, roll back automatically.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: getquote
+  labels:
+    app: getquote
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: getquote
+  template:
+    metadata:
+      labels:
+        app: getquote
+    spec:
+      containers:
+        - name: getquote
+          image: getquote:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: FUNCTIONS_WORKER_RUNTIME
+              value: dotnet-isolated
+          readinessProbe:
+            httpGet:
+              path: /api/quotes?symbol=READY
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi

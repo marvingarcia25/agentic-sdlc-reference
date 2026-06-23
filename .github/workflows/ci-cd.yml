@@ -1,0 +1,84 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  DOTNET_VERSION: "8.0.x"
+  SOLUTION_FILE: AgenticSdlcReference.sln
+
+jobs:
+  build-test:
+    name: Build, test, and verify formatting
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore dependencies
+        run: dotnet restore ${{ env.SOLUTION_FILE }}
+
+      - name: Build (Release)
+        run: dotnet build ${{ env.SOLUTION_FILE }} -c Release --no-restore
+
+      - name: Test (Release)
+        run: dotnet test ${{ env.SOLUTION_FILE }} -c Release --no-build
+
+      - name: Verify formatting
+        run: dotnet format ${{ env.SOLUTION_FILE }} --verify-no-changes
+
+  # --------------------------------------------------------------------------
+  # Deploy stage (reference only - intentionally disabled)
+  #
+  # This is commented out because it requires registry and cluster secrets
+  # (ACR/GHCR credentials, AKS kubeconfig) that this public reference repo
+  # does not hold. It illustrates what the Pipeline -> Deploy stages of the
+  # golden path do in a real environment: build and push the container, then
+  # apply the canary rollout described in k8s/deployment.yaml.
+  # --------------------------------------------------------------------------
+  # deploy:
+  #   name: Build image and deploy canary to AKS
+  #   needs: build-test
+  #   if: github.ref == 'refs/heads/main'
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Checkout
+  #       uses: actions/checkout@v4
+  #
+  #     - name: Log in to container registry
+  #       uses: docker/login-action@v3
+  #       with:
+  #         registry: ${{ secrets.ACR_LOGIN_SERVER }}
+  #         username: ${{ secrets.ACR_USERNAME }}
+  #         password: ${{ secrets.ACR_PASSWORD }}
+  #
+  #     - name: Build and push image
+  #       uses: docker/build-push-action@v5
+  #       with:
+  #         context: .
+  #         push: true
+  #         tags: ${{ secrets.ACR_LOGIN_SERVER }}/getquote:${{ github.sha }}
+  #
+  #     - name: Set up kubectl
+  #       uses: azure/setup-kubectl@v4
+  #
+  #     - name: Authenticate to AKS
+  #       uses: azure/aks-set-context@v4
+  #       with:
+  #         resource-group: ${{ secrets.AKS_RESOURCE_GROUP }}
+  #         cluster-name: ${{ secrets.AKS_CLUSTER_NAME }}
+  #
+  #     - name: Apply canary (10%) rollout
+  #       run: |
+  #         kubectl set image deployment/getquote getquote=${{ secrets.ACR_LOGIN_SERVER }}/getquote:${{ github.sha }} --record
+  #         kubectl apply -f k8s/service.yaml
+  #         # A real pipeline would pause here for dashboard review (see
+  #         # docs/golden-path.md, Operate stage) before promoting to 100%.
