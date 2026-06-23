@@ -1,6 +1,6 @@
 # Agentic SDLC Reference
 
-A real, runnable .NET 8 reference implementation of the golden path told by [**Agentic SDLC Studio**](https://agentic-sdlc-studio-o685u.azurewebsites.net/) ([source](https://github.com/marvingarcia25/agentic-sdlc-studio)): adding rate limiting to an Azure Function, end to end, through seven lifecycle stages with an agent cast assisting at each one.
+A real, runnable .NET 8 reference implementation of the agentic sdlc told by [**Agentic SDLC Studio**](https://agentic-sdlc-studio-o685u.azurewebsites.net/) ([source](https://github.com/marvingarcia25/agentic-sdlc-studio)): adding rate limiting to an Azure Function, end to end, through seven lifecycle stages with an agent cast assisting at each one.
 
 This is not a slide deck. Every stage in the showcase corresponds to actual, working code in this repo - see [`docs/golden-path.md`](docs/golden-path.md) for the full mapping.
 
